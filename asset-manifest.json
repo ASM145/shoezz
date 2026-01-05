@@ -1,0 +1,17 @@
+{
+  "files": {
+    "main.css": "/shoezz/static/css/main.e01d6dee.css",
+    "main.js": "/shoezz/static/js/main.c17412f0.js",
+    "static/js/453.42072ca7.chunk.js": "/shoezz/static/js/453.42072ca7.chunk.js",
+    "static/media/home.png": "/shoezz/static/media/home.3ae87a9a61f1c0a65ad6.png",
+    "static/media/w.jpg": "/shoezz/static/media/w.85485f52ea661d382bed.jpg",
+    "index.html": "/shoezz/index.html",
+    "main.e01d6dee.css.map": "/shoezz/static/css/main.e01d6dee.css.map",
+    "main.c17412f0.js.map": "/shoezz/static/js/main.c17412f0.js.map",
+    "453.42072ca7.chunk.js.map": "/shoezz/static/js/453.42072ca7.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.e01d6dee.css",
+    "static/js/main.c17412f0.js"
+  ]
+}

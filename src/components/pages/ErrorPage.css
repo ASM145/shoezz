@@ -1,0 +1,127 @@
+/* Root container */
+.error-root {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background: linear-gradient(135deg, #f4fbf7, #ffffff);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* keeps button visible at bottom */
+  align-items: center;
+  overflow: hidden;
+  font-family: "Inter", system-ui, sans-serif;
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+/* Floating background shapes */
+.bg-shape {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  background: rgba(111, 207, 151, 0.15);
+  border-radius: 50%;
+  animation: float 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.shape-one {
+  top: -60px;
+  left: -80px;
+}
+
+.shape-two {
+  bottom: -80px;
+  right: -60px;
+  animation-delay: 5s;
+}
+
+/* SVG wrapper */
+.vector-wrapper {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: softFloat 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.vector-wrapper svg {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Error text */
+.error-text {
+  text-align: center;
+  color: #444;
+  max-width: 480px;
+  margin-bottom: 20px; /* space for button */
+}
+
+.error-text h1 {
+  font-size: 4rem;
+  color: #6FCF97;
+  margin-bottom: 12px;
+}
+
+.error-text p {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin-bottom: 12px; /* reduce margin to keep button closer */
+}
+
+/* Button */
+.error-text button {
+  background: #6FCF97;
+  color: #ffffff;
+  border: none;
+  padding: 14px 38px;
+  border-radius: 30px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.error-text button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(111, 207, 151, 0.35);
+}
+
+/* Animations */
+@keyframes float {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(15px, -20px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes softFloat {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+  100% { transform: translateY(0); }
+}
+
+/* Responsive adjustments */
+@media (max-height: 700px) {
+  .error-root {
+    justify-content: flex-start; /* prevent button from going offscreen */
+    padding-top: 40px;
+  }
+
+  .vector-wrapper {
+    max-width: 220px;
+    margin-bottom: 24px;
+  }
+
+  .error-text h1 {
+    font-size: 3rem;
+  }
+
+  .error-text p {
+    font-size: 1rem;
+  }
+}

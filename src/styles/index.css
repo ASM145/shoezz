@@ -1,0 +1,442 @@
+/* -----------------------------
+   Global Reset
+------------------------------ */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  font-family: 'MangoGrotesque', sans-serif;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e0f7f1, #ffffff);
+}
+
+/* -----------------------------
+   Auth Container
+------------------------------ */
+.auth-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  transition: filter 0.3s ease;
+}
+
+/* Blur background when captcha modal is open */
+.auth-container.blurred {
+  filter: blur(6px);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* -----------------------------
+   Auth Image
+------------------------------ */
+.auth-image {
+  flex: 1 1 50%;
+  height: 100%;
+  background-image: url('./w.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: transform 0.5s ease;
+  will-change: transform;
+}
+
+.auth-image:hover {
+  transform: scale(1.05);
+}
+
+/* -----------------------------
+   Form Wrapper
+------------------------------ */
+.auth-form {
+  flex: 1 1 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(12px);
+  border-radius: 0 20px 20px 0;
+  box-shadow: 0 12px 20px rgba(0,0,0,0.08);
+  height: 100%;
+  max-height: 100vh;
+  overflow: hidden;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* -----------------------------
+   Form Container
+------------------------------ */
+.auth-form-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 360px;
+  gap: 15px;
+}
+
+/* Form */
+.auth-form-container form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 15px;
+}
+
+/* Labels */
+.auth-form-container label {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 6px;
+}
+
+/* Inputs */
+.auth-form-container input {
+  padding: 14px 16px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  width: 100%;
+}
+
+.auth-form-container input:focus {
+  border-color: #6ED39A;
+  box-shadow: 0 0 8px rgba(110,211,154,0.4);
+  outline: none;
+}
+
+/* Form Error under inputs */
+.error {
+  color: #ff4d4f;
+  font-size: 13px;
+}
+
+/* -----------------------------
+   Global Top-Center Message (Toast)
+------------------------------ */
+.global-message {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 14px;
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  animation: slideDown 0.4s ease-out;
+  max-width: 90%;
+  text-align: center;
+}
+
+.global-message.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.global-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+@keyframes slideDown {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* -----------------------------
+   Submit Button
+------------------------------ */
+.auth-form-container button[type="submit"] {
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: linear-gradient(90deg, #6ED39A, #57b37e);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(110,211,154,0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  width: 100%;
+  will-change: transform, box-shadow;
+}
+
+.auth-form-container button[type="submit"]:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(110,211,154,0.35);
+}
+
+.auth-form-container button[type="submit"]:disabled {
+  background-color: #b2d8be;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* -----------------------------
+   Switch Link
+------------------------------ */
+.switch-form-container {
+  margin-top: 10px;
+  width: 100%;
+  text-align: center;
+}
+
+.switch-form {
+  font-size: 0.95rem;
+}
+
+.switch-link {
+  color: #6ED39A;
+  cursor: pointer;
+  font-weight: 500;
+  transition: color 0.3s ease, text-decoration 0.3s ease;
+}
+
+.switch-link:hover {
+  text-decoration: underline;
+}
+
+/* -----------------------------
+   OAuth Section (Login Only)
+------------------------------ */
+.oauth-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.oauth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+  width: 100%;
+  max-width: 300px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.oauth-btn svg {
+  display: block;
+}
+
+.oauth-btn.google { border: 1px solid #ddd; }
+.oauth-btn.google:hover { background-color: #f0f0f0; }
+
+.oauth-btn.github { border: 1px solid #333; color: #333; }
+.oauth-btn.github:hover { background-color: #f5f5f5; }
+
+.oauth-btn.linkedin { border: 1px solid #0077b5; color: #0077b5; }
+.oauth-btn.linkedin:hover { background-color: #e6f0f6; }
+
+/* Divider */
+.divider {
+  text-align: center;
+  margin: 1px 0;
+  font-size: 12px;
+  color: #999;
+  position: relative;
+}
+
+.divider span {
+  background: rgba(255,255,255,0.9);
+  padding: 0 10px;
+}
+
+/* -----------------------------
+   Captcha + Submit Group
+------------------------------ */
+.captcha-submit-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.recaptcha-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 8px 0;
+  border-radius: 10px;
+  background: #f9f9f9;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* -----------------------------
+   Responsive
+------------------------------ */
+@media (max-width: 900px) {
+  .auth-container {
+    flex-direction: column;
+  }
+
+  .auth-image,
+  .auth-form {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 50vh;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .auth-form-container {
+    max-width: 90%;
+    padding: 20px;
+  }
+}
+
+/* -----------------------------
+   Forgot Password Link
+------------------------------ */
+.forgot-password {
+  margin-top: 5px;
+  font-size: 0.9rem;
+  width: 100%;
+  display: flex;
+  justify-content: flex-start; 
+}
+
+.forgot-link {
+  color: #6ED39A;
+  cursor: pointer;
+  text-decoration: underline;
+  font-weight: 500;
+  transition: color 0.3s ease, text-decoration 0.3s ease;
+}
+
+.forgot-link:hover {
+  color: #57b37e;
+}
+
+/* -----------------------------
+   Modal Styles
+------------------------------ */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.modal {
+  background: #fff;
+  padding: 25px 30px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.modal h3 {
+  margin: 0;
+  color: #333;
+}
+
+.modal p {
+  font-size: 14px;
+  color: #555;
+}
+
+.modal input {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  font-size: 15px;
+  width: 100%;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.modal-buttons button {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.modal-buttons button:first-child {
+  background: linear-gradient(90deg, #6ED39A, #57b37e);
+  color: #fff;
+}
+
+.modal-buttons button:last-child {
+  background: #ddd;
+  color: #333;
+}
+
+.modal-buttons button:hover:not(:disabled):first-child {
+  transform: translateY(-1px);
+}
+
+/* -----------------------------
+   Captcha Modal Styles
+------------------------------ */
+.captcha-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.captcha-modal {
+  background: #fff;
+  padding: 30px 35px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
+.captcha-modal h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #333;
+}

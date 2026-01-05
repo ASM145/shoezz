@@ -1,0 +1,94 @@
+/* Reset and base styles */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: auto;         /* Important: allow body to grow with content */
+  min-height: 100%;     /* ensures full viewport coverage */
+  overflow-x: hidden;   /* hide horizontal overflow */
+  overflow-y: auto;     /* enable vertical scrolling */
+  scroll-behavior: smooth;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #fff;
+}
+
+/* Main container */
+.home-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Intro Section */
+.intro-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  padding: 5rem 2rem 2rem 2rem;
+}
+
+/* Text */
+.intro-text {
+  flex: 1 1 300px;
+}
+
+.intro-text h2 {
+  font-size: 2.5rem;
+  color: #1a1a1a;
+  margin-bottom: 1rem;
+}
+
+.intro-text p {
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: #555;
+}
+
+/* Image */
+.intro-image {
+  flex: 1 1 300px;
+  text-align: center;
+}
+
+.intro-image img {
+  max-width: 100%;
+  height: auto;
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Floating Animation */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+  100% { transform: translateY(0px); }
+}
+
+/* Latest Shoes */
+.latest-shoes {
+  margin: 5rem 0;
+  padding-top: 3rem;
+}
+
+.latest-shoes h1 {
+  margin-bottom: 2rem;
+  font-size: 2rem;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .intro-section {
+    flex-direction: column;
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+
+  .intro-text h2 {
+    font-size: 2rem;
+  }
+
+  .intro-text p {
+    font-size: 1rem;
+  }
+}

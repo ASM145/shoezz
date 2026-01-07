@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Navbar.css";
 
@@ -20,12 +21,28 @@ const brands = {
 };
 
 export default function Navbar() {
+  const [mobileMenu, setMobileMenu] = useState(false);
+
   return (
     <nav className="nav">
       <div className="nav-box">
-        <Link to="/home" className="logo">ShoezZ</Link>
+        {/* Logo + Hamburger */}
+        <div className="nav-left">
+          <Link to="/home" className="logo" data-text="ShoezZ">ShoezZ</Link>
 
-        <ul className="links">
+          {/* Hamburger for mobile */}
+          <div 
+            className={`hamburger ${mobileMenu ? "active" : ""}`} 
+            onClick={() => setMobileMenu(!mobileMenu)}
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+
+        {/* Links */}
+        <ul className={`links ${mobileMenu ? "active" : ""}`}>
           <li><Link to="/home">Home</Link></li>
 
           {/* Mens Dropdown */}
@@ -59,8 +76,10 @@ export default function Navbar() {
           </li>
 
           <li><Link to="/login">Login</Link></li>
-          <li><Link to="/cart" className="cart">Cart</Link></li>
         </ul>
+
+        {/* Cart stays right */}
+        <Link to="/cart" className="cart">Cart</Link>
       </div>
     </nav>
   );

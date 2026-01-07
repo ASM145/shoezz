@@ -2,7 +2,7 @@
 html, body, #root {
   margin: 0;
   padding: 0;
-  height: auto;         /* Important: allow body to grow with content */
+  height: auto;         /* allow body to grow with content */
   min-height: 100%;     /* ensures full viewport coverage */
   overflow-x: hidden;   /* hide horizontal overflow */
   overflow-y: auto;     /* enable vertical scrolling */
@@ -76,8 +76,10 @@ html, body, #root {
   text-align: center;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
+/* -----------------------------
+   Mobile Overrides
+------------------------------ */
+@media (max-width: 900px) {
   .intro-section {
     flex-direction: column;
     text-align: center;
@@ -90,5 +92,64 @@ html, body, #root {
 
   .intro-text p {
     font-size: 1rem;
+  }
+
+  .intro-image img {
+    width: 80%;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
+  .latest-shoes {
+    margin: 3rem 0;
+    padding-top: 2rem;
+  }
+
+  .latest-shoes h1 {
+    font-size: 1.75rem;
+  }
+}
+
+/* Smaller phones */
+@media (max-width: 600px) {
+  .intro-text h2 {
+    font-size: 1.75rem;
+  }
+
+  .intro-text p {
+    font-size: 0.95rem;
+  }
+
+  .intro-image img {
+    width: 90%;
+    max-width: 250px;
+  }
+
+  .latest-shoes h1 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Extra small phones */
+@media (max-width: 400px) {
+  .intro-text h2 {
+    font-size: 1.5rem;
+  }
+
+  .intro-text p {
+    font-size: 0.9rem;
+  }
+
+  .intro-image img {
+    width: 100%;
+    max-width: 220px;
+  }
+
+  .latest-shoes h1 {
+    font-size: 1.25rem;
+  }
+
+  .home-main {
+    padding: 0 0.5rem;
   }
 }

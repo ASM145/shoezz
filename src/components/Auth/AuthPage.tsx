@@ -18,10 +18,14 @@ const AuthPage: React.FC = () => {
   const [isRegistering, setIsRegistering] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
+
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [showCaptchaModal, setShowCaptchaModal] = useState(false);
+  const [captchaVerified, setCaptchaVerified] = useState(false);
+  const [oneTimeAttemptUsed, setOneTimeAttemptUsed] = useState(false);
+  const [captchaTimeout, setCaptchaTimeout] = useState(false);
 
+  const [showCaptchaModal, setShowCaptchaModal] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
 
@@ -30,17 +34,25 @@ const AuthPage: React.FC = () => {
   const passwordValue = watch('password');
   const nameValue = watch('name');
 
-  const isCaptchaRequired = failedAttempts >= 5;
-  const isFormDisabled = isCaptchaRequired && !captchaToken;
+  const isFormDisabled = oneTimeAttemptUsed || (failedAttempts >= 5 && !captchaVerified);
 
- 
+  useEffect(() => {
+    const handleRejection = (event: PromiseRejectionEvent) => {
+      if (event.reason && String(event.reason).includes('Timeout')) {
+        console.warn('CAPTCHA Timeout caught:', event.reason);
+        event.preventDefault();
+      }
+    };
+    window.addEventListener('unhandledrejection', handleRejection);
+    return () => window.removeEventListener('unhandledrejection', handleRejection);
+  }, []);
+
   useEffect(() => {
     if (!emailValue && !passwordValue && !nameValue && message?.type === 'error') {
       setMessage(null);
     }
   }, [emailValue, passwordValue, nameValue, message]);
 
- 
   useEffect(() => {
     if (message) {
       const timer = setTimeout(() => setMessage(null), 4000);
@@ -48,15 +60,23 @@ const AuthPage: React.FC = () => {
     }
   }, [message]);
 
- 
   useEffect(() => {
-    if (isCaptchaRequired && !captchaToken) {
+    if (failedAttempts >= 5 && !captchaVerified && !oneTimeAttemptUsed) {
       setShowCaptchaModal(true);
     }
-  }, [isCaptchaRequired, captchaToken]);
+  }, [failedAttempts, captchaVerified, oneTimeAttemptUsed]);
 
   const onSubmit = async (data: AuthFormData) => {
-    if (isCaptchaRequired && !captchaToken) {
+    if (oneTimeAttemptUsed) {
+      setMessage({ type: 'error', text: 'You have already used your only login attempt. Fields are now readonly.' });
+      return;
+    }
+
+    if (failedAttempts >= 5 && !captchaVerified) {
+      setMessage(captchaTimeout
+        ? { type: 'error', text: 'CAPTCHA timed out. You have one chance to log in.' }
+        : { type: 'error', text: 'Please complete the CAPTCHA to proceed.' }
+      );
       setShowCaptchaModal(true);
       return;
     }
@@ -66,23 +86,31 @@ const AuthPage: React.FC = () => {
 
     try {
       const url = isRegistering ? 'api/auth/register' : 'api/auth/login';
-      await fetch(`http://localhost:3001/${url}`, {
+      const res = await fetch(`http://localhost:3001/${url}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
       });
+
+      if (!res.ok) throw new Error('Login failed');
 
       setMessage({ type: 'success', text: `${isRegistering ? 'Registration' : 'Login'} successful!` });
       reset();
       setFailedAttempts(0);
       setCaptchaToken(null);
+      setCaptchaVerified(false);
+      setOneTimeAttemptUsed(false);
+      setCaptchaTimeout(false);
 
       if (!isRegistering) navigate('/home');
       else setIsRegistering(false);
+
     } catch (err: any) {
-      setMessage({ type: 'error', text: err.response?.data?.message || 'Operation failed' });
+      setMessage({ type: 'error', text: err.message || 'Login failed' });
+      if (failedAttempts >= 5 && captchaVerified) setOneTimeAttemptUsed(true);
       setFailedAttempts(prev => prev + 1);
       setCaptchaToken(null);
+      setCaptchaVerified(false);
     } finally {
       setLoading(false);
     }
@@ -102,7 +130,6 @@ const AuthPage: React.FC = () => {
         {message && <div className={`global-message ${message.type}`}>{message.text}</div>}
 
         <div className="auth-image" />
-
         <div className="auth-form">
           <div className="auth-form-container">
             <h2>{isRegistering ? 'Register' : 'Login'}</h2>
@@ -111,8 +138,17 @@ const AuthPage: React.FC = () => {
               {isRegistering && (
                 <div>
                   <label>Name</label>
-                  <input type="text" {...register('name', { required: 'Name is required' })} disabled={isFormDisabled} />
-                  {errors.name && <span className="error">{errors.name.message}</span>}
+                  <input
+                    type="text"
+                    {...register('name', {
+                      required: 'Name is required',
+                      minLength: { value: 2, message: 'Name must be at least 2 characters' },
+                      maxLength: { value: 50, message: 'Name cannot exceed 50 characters' },
+                    })}
+                    className={errors.name ? 'input-error' : ''}
+                    disabled={isFormDisabled}
+                  />
+                  {errors.name && <span className="field-error">{errors.name.message}</span>}
                 </div>
               )}
 
@@ -124,9 +160,10 @@ const AuthPage: React.FC = () => {
                     required: 'Email is required',
                     pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' }
                   })}
+                  className={errors.email ? 'input-error' : ''}
                   disabled={isFormDisabled}
                 />
-                {errors.email && <span className="error">{errors.email.message}</span>}
+                {errors.email && <span className="field-error">{errors.email.message}</span>}
               </div>
 
               <div>
@@ -136,16 +173,16 @@ const AuthPage: React.FC = () => {
                   {...register('password', {
                     required: 'Password is required',
                     minLength: { value: 6, message: 'Password must be at least 6 characters' },
+                    maxLength: { value: 100, message: 'Password cannot exceed 100 characters' },
                   })}
+                  className={errors.password ? 'input-error' : ''}
                   disabled={isFormDisabled}
                 />
-                {errors.password && <span className="error">{errors.password.message}</span>}
+                {errors.password && <span className="field-error">{errors.password.message}</span>}
 
                 {!isRegistering && (
                   <p className="forgot-password">
-                    <span className="forgot-link" onClick={() => setShowForgotModal(true)}>
-                      Forgot Password?
-                    </span>
+                    <span className="forgot-link" onClick={() => setShowForgotModal(true)}>Forgot Password?</span>
                   </p>
                 )}
               </div>
@@ -163,7 +200,11 @@ const AuthPage: React.FC = () => {
                   Don't have an account?{' '}
                   <span
                     className="switch-link"
-                    onClick={() => { setIsRegistering(true); reset(); setMessage(null); setFailedAttempts(0); setCaptchaToken(null); }}
+                    onClick={() => {
+                      setIsRegistering(true); reset(); setMessage(null);
+                      setFailedAttempts(0); setCaptchaToken(null); setCaptchaVerified(false);
+                      setOneTimeAttemptUsed(false); setCaptchaTimeout(false);
+                    }}
                   >
                     Create an account
                   </span>
@@ -173,7 +214,11 @@ const AuthPage: React.FC = () => {
                   Already have an account?{' '}
                   <span
                     className="switch-link"
-                    onClick={() => { setIsRegistering(false); reset(); setMessage(null); setFailedAttempts(0); setCaptchaToken(null); }}
+                    onClick={() => {
+                      setIsRegistering(false); reset(); setMessage(null);
+                      setFailedAttempts(0); setCaptchaToken(null); setCaptchaVerified(false);
+                      setOneTimeAttemptUsed(false); setCaptchaTimeout(false);
+                    }}
                   >
                     Back to login
                   </span>
@@ -193,9 +238,7 @@ const AuthPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ----------------
-          Forgot Password Modal
-      ---------------- */}
+      {/* Forgot Password Modal */}
       {showForgotModal && (
         <div className="modal-backdrop" onClick={() => setShowForgotModal(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
@@ -207,7 +250,6 @@ const AuthPage: React.FC = () => {
               value={forgotEmail}
               onChange={e => setForgotEmail(e.target.value)}
             />
-
             <div className="modal-buttons">
               <button
                 onClick={async () => {
@@ -215,26 +257,21 @@ const AuthPage: React.FC = () => {
                     setMessage({ type: 'error', text: 'Please enter your email' });
                     return;
                   }
+                  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                  if (!emailPattern.test(forgotEmail)) {
+                    setMessage({ type: 'error', text: 'Please enter a valid email address' });
+                    return;
+                  }
 
                   try {
                     setLoading(true);
                     setMessage(null);
-
-                    // ✅ Use authApi for forgot password
                     await authApi.forgotPassword({ email: forgotEmail });
-
-                    setMessage({
-                      type: 'success',
-                      text: 'Password reset link sent! Please check your email.',
-                    });
-
+                    setMessage({ type: 'success', text: 'Password reset link sent! Check your email.' });
                     setShowForgotModal(false);
                     setForgotEmail('');
                   } catch (err: any) {
-                    setMessage({
-                      type: 'error',
-                      text: err.message || 'Failed to send reset email',
-                    });
+                    setMessage({ type: 'error', text: err.message || 'Failed to send reset email' });
                   } finally {
                     setLoading(false);
                   }
@@ -243,24 +280,39 @@ const AuthPage: React.FC = () => {
               >
                 {loading ? 'Sending...' : 'Send Link'}
               </button>
-
               <button onClick={() => setShowForgotModal(false)}>Cancel</button>
             </div>
           </div>
         </div>
       )}
 
-      {/* ----------------
-          Captcha Modal
-      ---------------- */}
-      {showCaptchaModal && (
+      {/* CAPTCHA Modal */}
+      {showCaptchaModal && !oneTimeAttemptUsed && (
         <div className="captcha-modal-backdrop">
           <div className="captcha-modal">
             <h3>Please verify you are human</h3>
             <ReCAPTCHA
               sitekey="6Let7D0sAAAAADBlkYn9pESdCm_y8yp-tfW8L5hP"
-              onChange={(token) => { setCaptchaToken(token); setShowCaptchaModal(false); }}
+              onChange={(token) => {
+                setCaptchaToken(token);
+                setCaptchaVerified(true);
+                setShowCaptchaModal(false);
+                setCaptchaTimeout(false);
+              }}
+              onExpired={() => {
+                setCaptchaToken(null);
+                setCaptchaVerified(false);
+                setCaptchaTimeout(true);
+                setMessage({ type: 'error', text: 'CAPTCHA timed out. You have one chance to log in.' });
+              }}
+              onErrored={() => {
+                setCaptchaToken(null);
+                setCaptchaVerified(false);
+                setCaptchaTimeout(true);
+                setMessage({ type: 'error', text: 'CAPTCHA error occurred. You have one chance to log in.' });
+              }}
             />
+            {captchaTimeout && <p className="field-error">CAPTCHA timed out or failed. Please try your one login attempt.</p>}
           </div>
         </div>
       )}

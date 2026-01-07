@@ -1,0 +1,109 @@
+/* ===================== FOOTER ===================== */
+.footer {
+  width: 100%;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fefb 100%);
+  padding: 30px 50px;
+  font-family: adobe-clean, Source Sans Pro, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Ubuntu, Trebuchet MS, Lucida Grande, sans-serif;
+  box-shadow: 0 -8px 32px rgba(111, 207, 151, 0.12);
+  position: relative;
+  z-index: 100;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.footer-box {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Logo / branding */
+.footer-logo {
+  font-size: 28px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #6FCF97 0%, hsl(148, 47%, 52%) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 1px;
+  text-decoration: none;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.footer-logo:hover {
+  transform: scale(1.05) translateY(-2px);
+  filter: drop-shadow(0 4px 12px rgba(111, 207, 151, 0.4));
+}
+
+/* Links */
+.footer-links {
+  list-style: none;
+  display: flex;
+  gap: 35px;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+}
+
+.footer-links li a {
+  color: #2d3748;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+/* Hover underline animation */
+.footer-links li a::before {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 50%;
+  background: linear-gradient(90deg, transparent, #6FCF97, transparent);
+  border-radius: 2px;
+  transition: all 0.4s ease;
+  transform: translateX(-50%);
+}
+
+.footer-links li a:hover {
+  color: #6FCF97;
+}
+
+.footer-links li a:hover::before {
+  width: 80%;
+}
+
+/* Copyright */
+.footer-copy {
+  font-size: 0.9rem;
+  color: #2d3748;
+  opacity: 0.7;
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* ===================== MOBILE ===================== */
+@media (max-width: 900px) {
+  .footer-box {
+    gap: 12px;
+    padding: 0 20px;
+  }
+
+  .footer-links {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-links li a {
+    font-size: 15px;
+    padding: 6px 10px;
+  }
+}

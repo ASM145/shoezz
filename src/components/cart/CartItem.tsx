@@ -7,21 +7,43 @@ interface CartItemProps {
   onRemove: (id: number) => void;
 }
 
-const CartItem: React.FC<CartItemProps> = ({ item, onQuantityChange, onRemove }) => {
+const CartItem: React.FC<CartItemProps> = ({
+  item,
+  onQuantityChange,
+  onRemove,
+}) => {
+  const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = Math.max(1, Number(e.target.value));
+    onQuantityChange(item.id, value);
+  };
+
   return (
     <div className="cart-item">
-      <img src={item.image} alt={item.name} className="cart-item-image" />
+      <img
+        src={item.image}
+        alt={item.name}
+        className="cart-item-image"
+        loading="lazy"
+      />
+
       <div className="cart-item-details">
-        <h3>{item.name}</h3>
+        <h4>{item.name}</h4>
         <p>${item.price.toFixed(2)}</p>
+
         <div className="cart-item-actions">
           <input
             type="number"
-            min="1"
+            min={1}
             value={item.quantity}
-            onChange={(e) => onQuantityChange(item.id, parseInt(e.target.value))}
+            onChange={handleQuantityChange}
           />
-          <button onClick={() => onRemove(item.id)}>Remove</button>
+
+          <button
+            type="button"
+            onClick={() => onRemove(item.id)}
+          >
+            Remove
+          </button>
         </div>
       </div>
     </div>

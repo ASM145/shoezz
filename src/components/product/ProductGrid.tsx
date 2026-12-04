@@ -4,21 +4,23 @@ import './Product.css';
 
 interface Props {
   products: Shoe[];
-  onAddToCart: (shoe: Shoe, size: number) => void;
+  onCardClick: (product: Shoe) => void;
 }
 
-const ProductGrid = ({ products, onAddToCart }: Props) => {
+export default function ProductGrid({ products, onCardClick }: Props) {
+  if (!products || products.length === 0) {
+    return <p style={{ padding: '1rem' }}>No products available.</p>;
+  }
+
   return (
     <div className="product-grid">
-      {products.map((shoe) => (
+      {products.map((product) => (
         <ProductCard
-          key={shoe.id}
-          shoe={shoe}
-          onAddToCart={onAddToCart}
+          key={String(product.id)}
+          product={product}
+          onClick={() => onCardClick(product)}
         />
       ))}
     </div>
   );
-};
-
-export default ProductGrid;
+}

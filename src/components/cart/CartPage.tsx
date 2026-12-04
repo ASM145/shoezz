@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+/*import React, { useState, useEffect } from "react";
 import CartItem from "./CartItem";
 import "../cart/Cart.css";  // Make sure to use the CSS below
 import { CartItemType } from "../../type";
@@ -95,4 +95,4 @@ const CartPage: React.FC = () => {
   );
 };
 
-export default CartPage;
+export default CartPage;*/

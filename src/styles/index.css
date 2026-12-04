@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
 /* -----------------------------
    Global Reset
 ------------------------------ */
@@ -6,9 +8,10 @@ html, body {
   padding: 0;
   height: 100%;
   width: 100%;
-  font-family: 'MangoGrotesque', sans-serif;
+  font-family: 'Bebas Neue', sans-serif;
   overflow-x: hidden;
   background: linear-gradient(135deg, #e0f7f1, #ffffff);
+  
 }
 
 /* -----------------------------
@@ -172,6 +175,7 @@ html, body {
   padding: 14px;
   font-size: 16px;
   font-weight: 600;
+  letter-spacing: 1px;
   border: none;
   border-radius: 12px;
   cursor: pointer;

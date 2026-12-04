@@ -3,128 +3,120 @@ import axios from 'axios';
 import {
   LoginData,
   RegisterData,
-  Shoe,
-  CartItemType,
   ForgotPasswordData,
   ResetPasswordData,
+  ProductFilters,
+  PaginatedProducts,
+  FilterOptions,
+  Shoe,
 } from '../type';
 
 const api = axios.create({
-  baseURL: 'http://localhost:3001',
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api/v1',
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// ---------- AUTH API ----------
+/* ================= AUTH API ================= */
+
 export const authApi = {
-  login: async (data: LoginData) => {
-    try {
-      const response = await api.post('api/auth/login', data);
-      return response.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Login failed');
-    }
-  },
+  login: (data: LoginData) => api.post('/auth/login', data).then(res => res.data),
+  register: (data: RegisterData) => api.post('/auth/register', data).then(res => res.data),
+  forgotPassword: (data: ForgotPasswordData) =>
+    api.post('/auth/forgot-password', data).then(res => res.data),
+  resetPassword: (data: ResetPasswordData) =>
+    api.post('/auth/reset-password', data).then(res => res.data),
 
-  register: async (data: RegisterData) => {
-    try {
-      const response = await api.post('api/auth/register', data);
-      return response.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Registration failed');
-    }
-  },
-
-  // 🔐 FORGOT PASSWORD (Send recovery email)
-  forgotPassword: async (data: ForgotPasswordData) => {
-    try {
-      const response = await api.post('api/auth/forgot-password', data);
-      return response.data;
-    } catch (error: any) {
-      throw new Error(
-        error.response?.data?.message || 'Failed to send recovery email'
-      );
-    }
-  },
-
-  // 🔑 RESET PASSWORD (Set new password)
-  resetPassword: async (data: ResetPasswordData) => {
-    try {
-      const response = await api.post('api/auth/reset-password', data);
-      return response.data;
-    } catch (error: any) {
-      throw new Error(
-        error.response?.data?.message || 'Failed to reset password'
-      );
-    }
+  getOAuthUrl: (provider: 'google' | 'github' | 'linkedin', redirectPath: string) => {
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api/v1';
+    return `${baseUrl}/auth/oauth/${provider}?redirect=${encodeURIComponent(redirectPath)}`;
   },
 };
 
-// ---------- PRODUCTS API ----------
+/* ================= PRODUCTS API ================= */
+
 export const productApi = {
-  getAllShoes: async (): Promise<Shoe[]> => {
+  // ✅ ONE products API – filtered view of same dataset
+  getAllProducts: async (filters?: ProductFilters): Promise<PaginatedProducts> => {
+    const params = new URLSearchParams();
+
+    if (filters?.page) params.append('page', String(filters.page));
+    if (filters?.limit) params.append('limit', String(filters.limit));
+
+    if (filters?.brands?.length) {
+      params.append('brands', filters.brands.join(','));
+    }
+
+    if (filters?.categories?.length) {
+      params.append('categories', filters.categories.join(','));
+    }
+
+    if (filters?.search) params.append('search', filters.search);
+    if (filters?.isFeatured !== undefined) {
+      params.append('isFeatured', String(filters.isFeatured));
+    }
+
+    if (filters?.sortBy) params.append('sortBy', filters.sortBy);
+    if (filters?.sortOrder) params.append('sortOrder', filters.sortOrder);
+
+    const response = await api.get('/products', { params });
+
+    const payload = response.data;
+
+    // Supports array OR paginated response
+    if (Array.isArray(payload)) {
+      const total = payload.length;
+      const limit = filters?.limit || 20;
+      return {
+        products: payload,
+        total,
+        page: filters?.page || 1,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      };
+    }
+
+    return {
+      products: payload.products ?? [],
+      total: payload.total ?? 0,
+      page: payload.page ?? 1,
+      limit: payload.limit ?? 20,
+      totalPages: payload.totalPages ?? 1,
+    };
+  },
+
+  // Featured
+  getFeaturedProducts: async (limit = 8): Promise<Shoe[]> => {
+    const res = await api.get('/products/featured', { params: { limit } });
+    return res.data.products || res.data;
+  },
+
+  // ✅ Filter options from SAME products domain
+  getFilterOptions: async (): Promise<FilterOptions> => {
     try {
-      const response = await api.get('/shoes');
-      return response.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Failed to fetch shoes');
+      const res = await api.get('/products/filters/all');
+      return res.data;
+    } catch {
+      // 🔥 Fallback: derive from products
+      const res = await api.get<Shoe[]>('/products');
+      const brandsMap = new Map();
+      const categoriesMap = new Map();
+
+      res.data.forEach(p => {
+        if (p.brand) brandsMap.set(p.brand.id, p.brand);
+        if (p.category) categoriesMap.set(p.category.id, p.category);
+      });
+
+      return {
+        brands: Array.from(brandsMap.values()),
+        categories: Array.from(categoriesMap.values()),
+      };
     }
   },
 
-  getShoeById: async (id: number): Promise<Shoe> => {
-    try {
-      const response = await api.get(`/shoes/${id}`);
-      return response.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Failed to fetch shoe');
-    }
+  getProductById: async (id: string | number): Promise<Shoe> => {
+    const res = await api.get(`/products/${id}`);
+    return res.data;
   },
 };
 
-// ---------- CART API ----------
-export const cartApi = {
-  getCartItems: async (): Promise<CartItemType[]> => {
-    try {
-      const response = await api.get('/cart');
-      return response.data;
-    } catch (error: any) {
-      throw new Error(
-        error.response?.data?.message || 'Failed to fetch cart items'
-      );
-    }
-  },
-
-  addToCart: async (item: CartItemType) => {
-    try {
-      const response = await api.post('/cart', item);
-      return response.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Failed to add to cart');
-    }
-  },
-
-  updateCartItem: async (id: number, quantity: number) => {
-    try {
-      const response = await api.put(`/cart/${id}`, { quantity });
-      return response.data;
-    } catch (error: any) {
-      throw new Error(
-        error.response?.data?.message || 'Failed to update cart item'
-      );
-    }
-  },
-
-  removeCartItem: async (id: number) => {
-    try {
-      const response = await api.delete(`/cart/${id}`);
-      return response.data;
-    } catch (error: any) {
-      throw new Error(
-        error.response?.data?.message || 'Failed to remove cart item'
-      );
-    }
-  },
-};
-
-export default api;
+export default api; 

@@ -1,5 +1,5 @@
 import React from "react";
-import { CartItemType } from "../../type";
+/*import { CartItemType } from "../../type";
 
 interface CartItemProps {
   item: CartItemType;
@@ -50,4 +50,4 @@ const CartItem: React.FC<CartItemProps> = ({
   );
 };
 
-export default CartItem;
+export default CartItem;*/

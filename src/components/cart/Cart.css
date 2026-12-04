@@ -9,7 +9,7 @@ html, body, #root {
   overflow-x: hidden;   /* hide horizontal overflow */
   overflow-y: auto;     /* enable vertical scrolling */
   scroll-behavior: smooth;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Bebas Neue', sans-serif;
   background: #fff;
 }
 
@@ -34,7 +34,7 @@ html, body, #root {
 .cart-container > h1 {
   margin: 0 0 1rem 0;
   margin-top: 50px;
-  font-weight: 600;
+  font-weight: 800;
   font-size: 1.5rem; /* bigger */
   color: #333;        /* dark gray for visibility */
 }

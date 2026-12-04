@@ -1,26 +1,22 @@
-import React, { useEffect, useState, useContext } from 'react';
 import { useParams } from 'react-router-dom';
 import ProductDetail from './ProductDetail';
-import { productApi } from '../../api/api';
-import { Shoe } from '../../type';
-import { CartContext } from '../cart/CartContext';
 
 const ProductDetailWrapper: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const [product, setProduct] = useState<Shoe | null>(null);
-  const { addToCart } = useContext(CartContext);
 
-  useEffect(() => {
-    if (id) {
-      productApi.getShoeById(Number(id))
-        .then(setProduct)
-        .catch(() => setProduct(null));
-    }
-  }, [id]);
+  if (!id) {
+    return (
+      <main style={{ padding: '2rem' }}>
+        <p>Invalid product ID.</p>
+      </main>
+    );
+  }
 
-  if (!product) return <p style={{ padding: '2rem' }}>Product not found.</p>;
-
-  return <ProductDetail product={product} onAddToCart={addToCart} />;
+  return (
+    <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 1rem' }}>
+      <ProductDetail />
+    </main>
+  );
 };
 
 export default ProductDetailWrapper;

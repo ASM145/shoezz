@@ -1,3 +1,4 @@
+// src/components/Auth/AuthPage.tsx
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +10,7 @@ import { IconType } from 'react-icons';
 
 interface AuthFormData {
   name?: string;
-  email: string;
+  email: string; 
   password: string;
 }
 
@@ -68,7 +69,7 @@ const AuthPage: React.FC = () => {
 
   const onSubmit = async (data: AuthFormData) => {
     if (oneTimeAttemptUsed) {
-      setMessage({ type: 'error', text: 'You have already used your only login attempt. Fields are now readonly.' });
+      setMessage({ type: 'error', text: 'You have already used your only login attempt. Fields are readonly.' });
       return;
     }
 
@@ -92,7 +93,7 @@ const AuthPage: React.FC = () => {
         body: JSON.stringify(data),
       });
 
-      if (!res.ok) throw new Error('Login failed');
+      if (!res.ok) throw new Error('Authentication failed');
 
       setMessage({ type: 'success', text: `${isRegistering ? 'Registration' : 'Login'} successful!` });
       reset();
@@ -104,9 +105,8 @@ const AuthPage: React.FC = () => {
 
       if (!isRegistering) navigate('/home');
       else setIsRegistering(false);
-
     } catch (err: any) {
-      setMessage({ type: 'error', text: err.message || 'Login failed' });
+      setMessage({ type: 'error', text: err.message || 'Authentication failed' });
       if (failedAttempts >= 5 && captchaVerified) setOneTimeAttemptUsed(true);
       setFailedAttempts(prev => prev + 1);
       setCaptchaToken(null);
@@ -122,7 +122,7 @@ const AuthPage: React.FC = () => {
     window.location.href = `${BASE_URL}/api/auth/oauth/${provider}?redirect=${encodeURIComponent(redirectPath)}`;
   };
 
-  const renderIcon = (Icon: IconType, size = 20) => React.createElement(Icon as any, { size });
+  const renderIcon = (Icon: IconType, size = 20) => React.createElement(Icon as any, { size, style: { marginRight: 8 } });
 
   return (
     <>
@@ -158,7 +158,7 @@ const AuthPage: React.FC = () => {
                   type="email"
                   {...register('email', {
                     required: 'Email is required',
-                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' }
+                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' },
                   })}
                   className={errors.email ? 'input-error' : ''}
                   disabled={isFormDisabled}
@@ -166,7 +166,7 @@ const AuthPage: React.FC = () => {
                 {errors.email && <span className="field-error">{errors.email.message}</span>}
               </div>
 
-              <div>
+           <div>
                 <label>Password</label>
                 <input
                   type="password"
@@ -178,14 +178,22 @@ const AuthPage: React.FC = () => {
                   className={errors.password ? 'input-error' : ''}
                   disabled={isFormDisabled}
                 />
-                {errors.password && <span className="field-error">{errors.password.message}</span>}
-
+                {/* Render password errors */}
+                {errors.password && (
+                  <span className="field-error">{errors.password.message}</span>
+                )}
                 {!isRegistering && (
                   <p className="forgot-password">
-                    <span className="forgot-link" onClick={() => setShowForgotModal(true)}>Forgot Password?</span>
+                    <span
+                      className="forgot-link"
+                      onClick={() => setShowForgotModal(true)}
+                    >
+                      Forgot Password?
+                    </span>
                   </p>
                 )}
               </div>
+
 
               <div className="captcha-submit-group">
                 <button type="submit" disabled={loading || isFormDisabled}>

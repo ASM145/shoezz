@@ -9,7 +9,7 @@
   justify-content: space-between; /* keeps button visible at bottom */
   align-items: center;
   overflow: hidden;
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: 'Bebas Neue', sans-serif;
   padding: 40px 20px;
   box-sizing: border-box;
 }

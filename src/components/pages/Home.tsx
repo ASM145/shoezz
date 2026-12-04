@@ -28,8 +28,8 @@ const Home = () => {
   });
   const [filters, setFilters] = useState<Filters>({ brands: [], categories: [] });
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'name' | 'price' | 'rating' | 'createdAt'>('createdAt');
-  const [sortOrder, setSortOrder] = useState<'ASC' | 'DESC'>('DESC');
+  const sortBy = 'createdAt';
+  const sortOrder = 'DESC';
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
@@ -40,10 +40,8 @@ const Home = () => {
   const [brandSearch, setBrandSearch] = useState('');
   const [categorySearch, setCategorySearch] = useState('');
 
-  const dropdownRefs = {
-    brand: useRef<HTMLDivElement>(null),
-    category: useRef<HTMLDivElement>(null),
-  };
+  const brandDropdownRef = useRef<HTMLDivElement>(null);
+  const categoryDropdownRef = useRef<HTMLDivElement>(null);
 
   // ------------------- Fetch filter options -------------------
   useEffect(() => {
@@ -179,11 +177,12 @@ const Home = () => {
   // ------------------- Click outside to close dropdowns -------------------
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      Object.entries(dropdownRefs).forEach(([key, ref]) => {
-        if (ref.current && !ref.current.contains(e.target as Node)) {
-          setDropdownOpen((prev) => ({ ...prev, [key]: false }));
-        }
-      });
+      if (brandDropdownRef.current && !brandDropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen((prev) => ({ ...prev, brand: false }));
+      }
+      if (categoryDropdownRef.current && !categoryDropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen((prev) => ({ ...prev, category: false }));
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -244,7 +243,7 @@ const Home = () => {
 
         {/* Brand Dropdown */}
         {dropdownOpen.brand && (
-          <div className="filter-dropdown" ref={dropdownRefs.brand}>
+          <div className="filter-dropdown" ref={brandDropdownRef}>
             <input
               type="text"
               className="filter-search"
@@ -270,7 +269,7 @@ const Home = () => {
 
         {/* Category Dropdown */}
         {dropdownOpen.category && (
-          <div className="filter-dropdown" ref={dropdownRefs.category}>
+          <div className="filter-dropdown" ref={categoryDropdownRef}>
             <input
               type="text"
               className="filter-search"

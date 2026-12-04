@@ -20,7 +20,12 @@ const Home = () => {
   // ------------------- State -------------------
   const [products, setProducts] = useState<Shoe[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filterOptions, setFilterOptions] = useState<FilterOptions>({ brands: [], categories: [] });
+  const [filterOptions, setFilterOptions] = useState<FilterOptions>({
+    brands: [],
+    categories: [],
+    sizes: [],
+    colors: [],
+  });
   const [filters, setFilters] = useState<Filters>({ brands: [], categories: [] });
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'name' | 'price' | 'rating' | 'createdAt'>('createdAt');

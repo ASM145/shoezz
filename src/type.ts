@@ -48,6 +48,7 @@ export interface Shoe {
   variants?: any[]; // Can refine type if needed
   availableSizes?: string[];
   availableColors?: string[];
+  media?: Media[];
   images?: Media[];
   price?: number;
   sizes?: (number | string)[];

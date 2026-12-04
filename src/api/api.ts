@@ -9,6 +9,8 @@ import {
   PaginatedProducts,
   FilterOptions,
   Shoe,
+  Brand,
+  Category,
 } from '../type';
 
 const api = axios.create({
@@ -98,17 +100,23 @@ export const productApi = {
     } catch {
       // 🔥 Fallback: derive from products
       const res = await api.get<Shoe[]>('/products');
-      const brandsMap = new Map();
-      const categoriesMap = new Map();
+      const brandsMap = new Map<string, Brand>();
+      const categoriesMap = new Map<string, Category>();
+      const sizes = new Set<string>();
+      const colors = new Set<string>();
 
       res.data.forEach(p => {
         if (p.brand) brandsMap.set(p.brand.id, p.brand);
         if (p.category) categoriesMap.set(p.category.id, p.category);
+        p.availableSizes?.forEach(size => sizes.add(size));
+        p.availableColors?.forEach(color => colors.add(color));
       });
 
       return {
         brands: Array.from(brandsMap.values()),
         categories: Array.from(categoriesMap.values()),
+        sizes: Array.from(sizes),
+        colors: Array.from(colors),
       };
     }
   },

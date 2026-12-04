@@ -21,7 +21,6 @@ const AuthPage: React.FC = () => {
   const [message, setMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
 
   const [failedAttempts, setFailedAttempts] = useState(0);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const [oneTimeAttemptUsed, setOneTimeAttemptUsed] = useState(false);
   const [captchaTimeout, setCaptchaTimeout] = useState(false);
@@ -98,7 +97,6 @@ const AuthPage: React.FC = () => {
       setMessage({ type: 'success', text: `${isRegistering ? 'Registration' : 'Login'} successful!` });
       reset();
       setFailedAttempts(0);
-      setCaptchaToken(null);
       setCaptchaVerified(false);
       setOneTimeAttemptUsed(false);
       setCaptchaTimeout(false);
@@ -109,7 +107,6 @@ const AuthPage: React.FC = () => {
       setMessage({ type: 'error', text: err.message || 'Authentication failed' });
       if (failedAttempts >= 5 && captchaVerified) setOneTimeAttemptUsed(true);
       setFailedAttempts(prev => prev + 1);
-      setCaptchaToken(null);
       setCaptchaVerified(false);
     } finally {
       setLoading(false);
@@ -210,7 +207,7 @@ const AuthPage: React.FC = () => {
                     className="switch-link"
                     onClick={() => {
                       setIsRegistering(true); reset(); setMessage(null);
-                      setFailedAttempts(0); setCaptchaToken(null); setCaptchaVerified(false);
+                      setFailedAttempts(0); setCaptchaVerified(false);
                       setOneTimeAttemptUsed(false); setCaptchaTimeout(false);
                     }}
                   >
@@ -224,7 +221,7 @@ const AuthPage: React.FC = () => {
                     className="switch-link"
                     onClick={() => {
                       setIsRegistering(false); reset(); setMessage(null);
-                      setFailedAttempts(0); setCaptchaToken(null); setCaptchaVerified(false);
+                      setFailedAttempts(0); setCaptchaVerified(false);
                       setOneTimeAttemptUsed(false); setCaptchaTimeout(false);
                     }}
                   >
@@ -301,20 +298,17 @@ const AuthPage: React.FC = () => {
             <h3>Please verify you are human</h3>
             <ReCAPTCHA
               sitekey="6Let7D0sAAAAADBlkYn9pESdCm_y8yp-tfW8L5hP"
-              onChange={(token) => {
-                setCaptchaToken(token);
+              onChange={() => {
                 setCaptchaVerified(true);
                 setShowCaptchaModal(false);
                 setCaptchaTimeout(false);
               }}
               onExpired={() => {
-                setCaptchaToken(null);
                 setCaptchaVerified(false);
                 setCaptchaTimeout(true);
                 setMessage({ type: 'error', text: 'CAPTCHA timed out. You have one chance to log in.' });
               }}
               onErrored={() => {
-                setCaptchaToken(null);
                 setCaptchaVerified(false);
                 setCaptchaTimeout(true);
                 setMessage({ type: 'error', text: 'CAPTCHA error occurred. You have one chance to log in.' });
